@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 class KeyboardInput
 {
-    private static ascii_art.KeyboardInput keyboardInputObject = null;
+    private static KeyboardInput keyboardInputObject = null;
     private Scanner scanner;
 
     private KeyboardInput()
@@ -12,17 +12,17 @@ class KeyboardInput
         this.scanner = new Scanner(System.in);
     }
 
-    public static ascii_art.KeyboardInput getObject()
+    public static KeyboardInput getObject()
     {
-        if(ascii_art.KeyboardInput.keyboardInputObject == null)
+        if(KeyboardInput.keyboardInputObject == null)
         {
-            ascii_art.KeyboardInput.keyboardInputObject = new ascii_art.KeyboardInput();
+            KeyboardInput.keyboardInputObject = new KeyboardInput();
         }
-        return ascii_art.KeyboardInput.keyboardInputObject;
+        return KeyboardInput.keyboardInputObject;
     }
 
     public static String readLine()
     {
-        return ascii_art.KeyboardInput.getObject().scanner.nextLine().trim();
+        return KeyboardInput.getObject().scanner.nextLine().trim();
     }
 }
