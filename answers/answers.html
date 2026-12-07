@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>answers</title>
+<style>
+	@page { size: A4; margin: 2cm; }
+	body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #111; }
+	h2 { font-size: 14pt; margin: 1.4em 0 0.4em; border-bottom: 1px solid #999; padding-bottom: 2px; }
+	h3 { font-size: 11.5pt; margin: 1em 0 0.3em; }
+	code { font-family: Menlo, "Courier New", monospace; font-size: 9.5pt; }
+	ul { margin: 0.3em 0; padding-left: 1.4em; }
+	li { margin: 0.2em 0; }
+	.todo { background: #ffe9a8; padding: 2px 4px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h2 dir="rtl">שאלה 1</h2>
+<p class="todo">TODO: roles of all classes and the relations between them, according to the UML diagram.</p>
+
+<h2 dir="rtl">שאלה 2</h2>
+
+<h3><code>SubImgCharMatcher</code> &mdash; <code>TreeMap&lt;Character, Double&gt; charToBrightness</code></h3>
+<ul>
+	<li><b>Where:</b> maps every char currently in the charset to its raw (not normalized) brightness.</li>
+	<li><b>Why:</b> <code>removeChar</code> needs a char's brightness to find it in the second map. Looking it up
+		here takes O(log n), instead of rendering the char again with <code>CharConverter</code>, which is costly.
+		The same map checks in O(log n) whether a char is already in the set, so adding it twice is ignored.
+		Since a <code>TreeMap</code> keeps its keys sorted, <code>getCharset</code> returns the chars in ASCII
+		order (as the <code>chars</code> command requires) in O(n), with no extra sorting.</li>
+</ul>
+
+<h3><code>SubImgCharMatcher</code> &mdash; <code>TreeMap&lt;Double, TreeSet&lt;Character&gt;&gt; brightnessToChars</code></h3>
+<ul>
+	<li><b>Where:</b> maps every raw brightness value to the set of chars that have it.</li>
+	<li><b>Why a <code>TreeMap</code>:</b> <code>getCharByImageBrightness</code> is called once for every sub-image,
+		so it must be fast. <code>floorKey</code> and <code>ceilingKey</code> return the two brightness values
+		closest to the requested one in O(log n), instead of scanning all n chars. The min and max brightness
+		needed for normalization are <code>firstKey</code> and <code>lastKey</code>, also O(log n).
+		They are always up to date after <code>addChar</code> and <code>removeChar</code>, so no normalized
+		values have to be stored or recomputed.</li>
+	<li><b>Why a <code>TreeSet</code> as the value:</b> different chars can have exactly the same brightness, so
+		one key must hold several chars. The <code>TreeSet</code> keeps them in ASCII order, so
+		<code>first()</code> returns the lowest ASCII char in O(log n). This is the tie-breaking rule of the
+		assignment. Removing one char leaves the others with the same brightness in place.</li>
+	<li><b>Complexity:</b> <code>addChar</code> and <code>removeChar</code> take O(log n) to update both maps,
+		plus rendering the char once when it is added. <code>getCharByImageBrightness</code> takes O(log n).
+		Memory is O(n), where n is at most 95 (ASCII 32&ndash;126), so keeping two maps costs very little.</li>
+</ul>
+
+<p class="todo">TODO: data structures used in the other classes (image padding, sub-images, Shell, &hellip;).</p>
+
+<h2 dir="rtl">שאלה 3</h2>
+<p class="todo">TODO: how Java exceptions are used to handle invalid user input and print error messages.</p>
+
+<h2 dir="rtl">שאלה 4</h2>
+<p class="todo">TODO: how the Shell design meets the requirements, and which files would change if a new command
+	were added.</p>
+
+<h2 dir="rtl">שאלה 5</h2>
+<p>One public method was added to the API of <code>SubImgCharMatcher</code>:
+	<code>public char[] getCharset()</code>. It returns the chars currently in the set, sorted by ASCII value.</p>
+<ul>
+	<li>The Shell needs it for the <code>chars</code> command, which prints all the chars in the set in
+		ASCII order.</li>
+	<li>The Shell also needs it before running <code>asciiArt</code>, to print
+		<code>Did not execute. Charset is too small.</code> when the set has fewer than two chars.</li>
+	<li>The matcher already holds the charset. Keeping another copy in the Shell would duplicate state that
+		could become inconsistent with the matcher.</li>
+	<li>It returns a new array and not the internal collection, so callers cannot change the matcher's state.
+		Every change still goes through <code>addChar</code> and <code>removeChar</code>.</li>
+</ul>
+
+<h2 dir="rtl">שאלה 6</h2>
+<p class="todo">TODO: changes made to the supplied classes, if any, and why they were needed.</p>
+
+</body>
+</html>

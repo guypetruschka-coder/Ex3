@@ -1,6 +1,5 @@
 package image_char_matching;
 
-import java.util.HashMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -12,36 +11,53 @@ import java.util.TreeSet;
  */
 public class SubImgCharMatcher {
 
-	// Number of pixels in the boolean array of a rendered char.
-	private static final int PIXELS_PER_CHAR =
-			CharConverter.DEFAULT_PIXEL_RESOLUTION * CharConverter.DEFAULT_PIXEL_RESOLUTION;
+	// The chars currently in the set (ordered by ASCII value) -> their raw (not normalized) brightness.
+	private final TreeMap<Character, Double> charToBrightness;
 
-	// Raw (not normalized) brightness -> all chars in the set with that brightness, in ASCII order.
+	// Raw brightness -> all chars currently in the set with that brightness (ordered by ASCII value).
 	private final TreeMap<Double, TreeSet<Character>> brightnessToChars;
-
-	// Cache of raw brightness per char, so a char is rendered only once.
-	private final HashMap<Character, Double> charToBrightness;
 
 	/**
 	 * Constructs a matcher that uses the given chars.
 	 * @param charset The ASCII chars to be used by the algorithm.
 	 */
 	public SubImgCharMatcher(char[] charset) {
+		charToBrightness = new TreeMap<>();
 		brightnessToChars = new TreeMap<>();
-		charToBrightness = new HashMap<>();
-		// TODO: insert every char of charset (reuse insertChar).
+		for (char c : charset) {
+			insertChar(c);
+		}
 	}
 
 	/**
 	 * Returns the char from the set whose brightness is the closest to the given brightness.
 	 * If several chars are equally close, the one with the lowest ASCII value is returned.
-	 * @param brightness A sub-image brightness value, between 0 and 1.
+	 * Notice that
+	 * Assumes the set contains at least two chars with different brightness.
+	 * @param brightness A normalized sub-image brightness value, between 0 and 1.
 	 * @return The char from the set with the closest brightness.
 	 */
 	public char getCharByImageBrightness(double brightness) {
-		// TODO: find the closest char (floorKey / ceilingKey, compare normalized distances,
-		//  on a tie take the lower ASCII char).
-		return ' '; // placeholder, replace
+		double rawBrightness = denormalizeBrightness(brightness);
+		Double lowerBrightness = brightnessToChars.floorKey(rawBrightness);
+		Double upperBrightness = brightnessToChars.ceilingKey(rawBrightness);
+		if (lowerBrightness == null) {
+			return lowestCharAt(upperBrightness);
+		}
+		if (upperBrightness == null) {
+			return lowestCharAt(lowerBrightness);
+		}
+		double distanceToLower = Math.abs(brightness - normalizeBrightness(lowerBrightness));
+		double distanceToUpper = Math.abs(brightness - normalizeBrightness(upperBrightness));
+		char lowerChar = lowestCharAt(lowerBrightness);
+		char upperChar = lowestCharAt(upperBrightness);
+		if (distanceToLower < distanceToUpper) {
+			return lowerChar;
+		}
+		if (distanceToUpper < distanceToLower) {
+			return upperChar;
+		}
+		return (char) Math.min(lowerChar, upperChar);
 	}
 
 	/**
@@ -49,7 +65,7 @@ public class SubImgCharMatcher {
 	 * @param c The char to add.
 	 */
 	public void addChar(char c) {
-		// TODO: reuse insertChar.
+		insertChar(c);
 	}
 
 	/**
@@ -57,25 +73,62 @@ public class SubImgCharMatcher {
 	 * @param c The char to remove.
 	 */
 	public void removeChar(char c) {
-		// TODO: remove c from its brightness set; remove the key when its set becomes empty.
+		Double brightness = charToBrightness.remove(c);
+		if (brightness == null) {
+			return;
+		}
+		TreeSet<Character> charsWithThisBrightness = brightnessToChars.get(brightness);
+		charsWithThisBrightness.remove(c);
+		if (charsWithThisBrightness.isEmpty()) {
+			brightnessToChars.remove(brightness);
+		}
+	}
+
+	/**
+	 * Returns the chars currently in the set, sorted by ASCII value.
+	 * The returned array is a copy, so changing it does not affect the matcher.
+	 * @return The chars in the set, sorted by ASCII value.
+	 */
+	public char[] getCharset() {
+		char[] charSetCopy = new char[charToBrightness.size()];
+		int index = 0;
+		for (char c : charToBrightness.keySet()) {
+			charSetCopy[index] = c;
+			index++;
+		}
+		return charSetCopy;
 	}
 
 	/*
 	 * Inserts a char into the set, unless it is already there.
-	 * Shared by the constructor and addChar.
+	 * Used by the constructor instead of addChar, so the constructor never calls an
+	 * overridable method.
 	 */
 	private void insertChar(char c) {
-		// TODO
+		if (charToBrightness.containsKey(c)) {
+			return;
+		}
+		double brightness = computeCharBrightness(c);
+		charToBrightness.put(c, brightness);
+		brightnessToChars.computeIfAbsent(brightness, key -> new TreeSet<>()).add(c);
 	}
 
 	/*
 	 * Returns the raw brightness of a char: the fraction of white (true) pixels in its
 	 * rendered boolean array, a value between 0 and 1.
 	 */
-	private double computeCharBrightness(char c) {
+	private static double computeCharBrightness(char c) {
 		boolean[][] charPixels = CharConverter.convertToBoolArray(c);
-		// TODO: count true cells, divide by PIXELS_PER_CHAR.
-		return 0; // placeholder, replace
+		int totalCells = charPixels.length * charPixels[0].length;
+		int trueCellsCount = 0;
+		for (boolean[] row : charPixels) {
+			for (boolean pixel : row) {
+				if (pixel) {
+					trueCellsCount++;
+				}
+			}
+		}
+		return (double) trueCellsCount / totalCells;
 	}
 
 	/*
@@ -83,7 +136,25 @@ public class SubImgCharMatcher {
 	 * Assumes the set has at least two chars with different brightness, so the denominator is not 0.
 	 */
 	private double normalizeBrightness(double rawBrightness) {
-		// TODO: (raw - min) / (max - min), min/max from brightnessToChars.firstKey()/lastKey().
-		return 0; // placeholder, replace
+		double minBrightness = brightnessToChars.firstKey();
+		double maxBrightness = brightnessToChars.lastKey();
+		return (rawBrightness - minBrightness) / (maxBrightness - minBrightness);
+	}
+
+	/*
+	 * Converts a brightness in the normalized scale back to the raw scale of the set.
+	 * The inverse of normalizeBrightness.
+	 */
+	private double denormalizeBrightness(double normalizedBrightness) {
+		double minBrightness = brightnessToChars.firstKey();
+		double maxBrightness = brightnessToChars.lastKey();
+		return normalizedBrightness * (maxBrightness - minBrightness) + minBrightness;
+	}
+
+	/*
+	 * Returns the lowest-ASCII char among the chars with the given raw brightness.
+	 */
+	private char lowestCharAt(double rawBrightness) {
+		return brightnessToChars.get(rawBrightness).first();
 	}
 }
