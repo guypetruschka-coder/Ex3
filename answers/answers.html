@@ -49,7 +49,47 @@
 		Memory is O(n), where n is at most 95 (ASCII 32&ndash;126), so keeping two maps costs very little.</li>
 </ul>
 
-<p class="todo">TODO: data structures used in the other classes (image padding, sub-images, Shell, &hellip;).</p>
+<h3><code>ImageProcessor</code> &mdash; <code>Image[][]</code> (sub-images) and <code>Color[][]</code> (new pixels)</h3>
+<ul>
+	<li><b>Where:</b> <code>splitToSubImages</code> returns the sub-images ordered by [row][column].
+		<code>copyRegion</code> builds the pixel array of every new image (the padded image and each sub-image).</li>
+	<li><b>Why arrays and not lists:</b> the exact size is known before anything is created. The number of
+		sub-images follows from the resolution (rows = height / size, columns = resolution), and a new image's
+		size is given. So a fixed-size array has no arbitrary limit and never needs resizing. Access by
+		[row][column] is O(1), and the layout matches the <code>char[][]</code> output of the algorithm, so
+		sub-image [row][column] becomes char [row][column].</li>
+	<li><b>Complexity:</b> padding and splitting take O(W&times;H) time, where W&times;H is the size of the
+		padded image. The sub-images cover the image exactly once, so together they hold O(W&times;H) pixel
+		references. Pixels are copied by reference, so no new <code>Color</code> objects are created.</li>
+</ul>
+
+<h3><code>SubImageBrightnessCache</code> &mdash; <code>double[][] cachedBrightness</code></h3>
+<ul>
+	<li><b>Where:</b> holds the brightness of every sub-image for the last requested resolution, together with
+		that resolution (<code>cachedSubImagesInRow</code>).</li>
+	<li><b>Why:</b> when the algorithm runs again on the same image at the same resolution (for example, after
+		only the charset changed), the brightness of the sub-images is reused instead of recomputed. The cache
+		is created for one image (a <code>final</code> field), so &ldquo;the same image&rdquo; holds by
+		construction. Only the last resolution is kept, as the assignment allows.</li>
+	<li><b>Why primitive <code>double</code>s:</b> a <code>double[][]</code> stores the values directly,
+		without boxing them into <code>Double</code> objects, so it is compact and fast.</li>
+	<li><b>Complexity:</b> computing the grid reads every pixel once, O(W&times;H). A repeated request at the
+		same resolution costs only O(rows&times;columns) to return a copy. The copy is made row by row, so
+		callers cannot change the cached values. Memory is one grid, O(rows&times;columns).</li>
+</ul>
+
+<h3>How the efficiency requirements of section 1.5 are met</h3>
+<ul>
+	<li><b>Sub-image brightness (1.5.1):</b> <code>SubImageBrightnessCache</code>, above.</li>
+	<li><b>Raw char brightness (1.5.2):</b> computed once, when a char is added to the matcher, and kept in
+		<code>charToBrightness</code> for as long as the char is in the set. The matcher lives across runs, so
+		no run recomputes it.</li>
+	<li><b>Normalized char brightness (1.5.3):</b> never stored. Min and max are read from
+		<code>brightnessToChars</code> in O(log n), and only the two candidate chars of each lookup are
+		normalized, in O(1). So a change to the charset never forces normalizing the whole set again.</li>
+</ul>
+
+<p class="todo">TODO: data structures used by the Shell.</p>
 
 <h2 dir="rtl">שאלה 3</h2>
 <p class="todo">TODO: how Java exceptions are used to handle invalid user input and print error messages.</p>
