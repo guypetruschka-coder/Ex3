@@ -11,10 +11,12 @@ import java.util.TreeSet;
  */
 public class SubImgCharMatcher {
 
-	// The chars currently in the set (ordered by ASCII value) -> their raw (not normalized) brightness.
+	// The chars currently in the set (ordered by ASCII value) -> their raw (not normalized)
+	// brightness.
 	private final TreeMap<Character, Double> charToBrightness;
 
-	// Raw brightness -> all chars currently in the set with that brightness (ordered by ASCII value).
+	// Raw brightness -> all chars currently in the set with that brightness (ordered by ASCII
+	// value).
 	private final TreeMap<Double, TreeSet<Character>> brightnessToChars;
 
 	/**
