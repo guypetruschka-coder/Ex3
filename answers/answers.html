@@ -17,21 +17,98 @@
 <body>
 
 <h2 dir="rtl">שאלה 1</h2>
-<p class="todo">TODO: roles of all classes and the relations between them, according to the UML diagram.</p>
+
+<h3>Package <code>ascii_art</code></h3>
+<ul>
+	<li><b><code>Shell</code></b> - the user interface. It pads the image and builds the other objects with their
+		default values: the shared ones (the char matcher, the brightness cache and the session) and also the map
+		of commands. Then it handles the session: it reads the user's command, maps it to the right command object
+		and calls its <code>execute</code> method. It catches <code>CommandException</code> and prints its
+		message.</li>
+	<li><b><code>ShellSession</code></b> - the settings that some commands replace and others read. The settings are
+		the resolution and its bounds (computed from the padded image), the output method, and whether the shell
+		is still running. The shell and the commands share one session, so a change that one command makes is
+		seen by all of them.</li>
+	<li><b><code>AsciiArtAlgorithm</code></b> - one run of the algorithm. It takes the brightness of every sub-image
+		from the cache and replaces it with the matcher's closest char. A new instance is created for every run.
+		It keeps no data between runs, so creating it is cheap.</li>
+</ul>
+
+<h3>Package <code>ascii_art.commands</code></h3>
+<ul>
+	<li><b><code>Command</code></b> - the interface of all commands. Its API is just
+		<code>execute(String[] args)</code>, where <code>args</code> are the words the user typed after the
+		command's name (the parameters of the command).</li>
+	<li><b><code>ExitCommand</code>, <code>CharsCommand</code>, <code>ResCommand</code>,
+		<code>OutputCommand</code>, <code>AsciiArtCommand</code></b> - a class for each command the user can call.
+		Each one implements the <code>Command</code> interface. <code>CharsetCommand</code> also implements it,
+		and through it <code>AddCommand</code> and <code>RemoveCommand</code>, but it is abstract, so I wrote
+		about it separately.</li>
+	<li><b><code>CharsetCommand</code></b> - an abstract class for changing the charset. <code>add</code> and
+		<code>remove</code> share a lot of functionality, like handling the different formats in which the user
+		gives the chars, so it is written once here.</li>
+	<li><b><code>AddCommand</code>, <code>RemoveCommand</code></b> - extend <code>CharsetCommand</code>. Each one
+		only decides what to do with a single char and gives its own error message.</li>
+	<li><b><code>CommandException</code></b> - the exception that a command throws on invalid input. Exception
+		classes are not shown in the UML.</li>
+</ul>
+
+<h3>Package <code>image</code></h3>
+<ul>
+	<li><b><code>Image</code></b> (supplied) - an image, as a two-dimensional array of <code>Color</code>.</li>
+	<li><b><code>ImageProcessor</code></b> - a utility class of static methods. It has no state and a private
+		constructor, so nobody can create an instance by mistake. It pads an image, splits it into square
+		sub-images, and computes the brightness of an image.</li>
+	<li><b><code>SubImageBrightnessCache</code></b> - the brightness of every sub-image of the padded image at a
+		given resolution, kept for the last resolution.</li>
+</ul>
+
+<h3>Package <code>image_char_matching</code></h3>
+<ul>
+	<li><b><code>SubImgCharMatcher</code></b> - holds the charset and the raw brightness of each char, and returns
+		the char whose brightness is the closest to a given brightness.</li>
+	<li><b><code>CharConverter</code></b> (supplied) - renders a char as a 16&times;16 boolean array. The matcher uses
+		it once for every char that is added.</li>
+</ul>
+
+<h3>Relations between the classes</h3>
+<ul>
+	<li><b>Implementation</b> - the six command classes implement <code>Command</code>, so the shell runs every
+		command in the same general way, without knowing which command it is. <code>CharsetCommand</code> is
+		abstract, so it is never created itself. The commands that are created from it are
+		<code>AddCommand</code> and <code>RemoveCommand</code>.</li>
+	<li><b>Inheritance</b> - <code>AddCommand</code> and <code>RemoveCommand</code> extend
+		<code>CharsetCommand</code>.</li>
+	<li><b>Composition</b> - <code>ExitCommand</code>, <code>ResCommand</code> and <code>OutputCommand</code> keep
+		the session. <code>CharsCommand</code> and <code>CharsetCommand</code> keep the matcher.
+		<code>AsciiArtCommand</code> keeps the matcher, the cache and the session. <code>AsciiArtAlgorithm</code>
+		keeps the cache and the matcher, and the cache keeps the padded image. Each object keeps exactly what it
+		needs.</li>
+	<li><b>Dependency</b> - <code>Shell</code> creates the shared objects and all the commands. Its
+		<code>createCommands</code> method is the only place that knows the concrete command classes. Everywhere
+		else the shell uses only <code>Command</code>. <code>AsciiArtCommand</code> creates a new
+		<code>AsciiArtAlgorithm</code> on every run. The cache uses <code>ImageProcessor</code> to split the image
+		and measure the sub-images, and the matcher uses <code>CharConverter</code>.</li>
+	<li><b>Shared objects</b> - there is exactly one matcher, one cache and one session. Because the commands share
+		them, <code>add</code> and <code>remove</code> change the charset that <code>asciiArt</code> uses,
+		<code>res</code> changes its resolution, and brightness values that were computed once are reused in later
+		runs.</li>
+</ul>
 
 <h2 dir="rtl">שאלה 2</h2>
 
-<h3><code>SubImgCharMatcher</code> &mdash; <code>TreeMap&lt;Character, Double&gt; charToBrightness</code></h3>
+<h3><code>SubImgCharMatcher</code>: <code>TreeMap&lt;Character, Double&gt; charToBrightness</code></h3>
 <ul>
 	<li><b>Where:</b> maps every char currently in the charset to its raw (not normalized) brightness.</li>
 	<li><b>Why:</b> <code>removeChar</code> needs a char's brightness to find it in the second map. Looking it up
 		here takes O(log n), instead of rendering the char again with <code>CharConverter</code>, which is costly.
 		The same map checks in O(log n) whether a char is already in the set, so adding it twice is ignored.
 		Since a <code>TreeMap</code> keeps its keys sorted, <code>getCharset</code> returns the chars in ASCII
-		order (as the <code>chars</code> command requires) in O(n), with no extra sorting.</li>
+		order in O(n), with no extra sorting. This is the order in which the <code>chars</code> command prints
+		them.</li>
 </ul>
 
-<h3><code>SubImgCharMatcher</code> &mdash; <code>TreeMap&lt;Double, TreeSet&lt;Character&gt;&gt; brightnessToChars</code></h3>
+<h3><code>SubImgCharMatcher</code>: <code>TreeMap&lt;Double, TreeSet&lt;Character&gt;&gt; brightnessToChars</code></h3>
 <ul>
 	<li><b>Where:</b> maps every raw brightness value to the set of chars that have it.</li>
 	<li><b>Why a <code>TreeMap</code>:</b> <code>getCharByImageBrightness</code> is called once for every sub-image,
@@ -42,14 +119,14 @@
 		values have to be stored or recomputed.</li>
 	<li><b>Why a <code>TreeSet</code> as the value:</b> different chars can have exactly the same brightness, so
 		one key must hold several chars. The <code>TreeSet</code> keeps them in ASCII order, so
-		<code>first()</code> returns the lowest ASCII char in O(log n). This is the tie-breaking rule of the
-		assignment. Removing one char leaves the others with the same brightness in place.</li>
+		<code>first()</code> returns the lowest ASCII char in O(log n), and that is the char chosen when several chars
+		are equally close. Removing one char leaves the others with the same brightness in place.</li>
 	<li><b>Complexity:</b> <code>addChar</code> and <code>removeChar</code> take O(log n) to update both maps,
 		plus rendering the char once when it is added. <code>getCharByImageBrightness</code> takes O(log n).
-		Memory is O(n), where n is at most 95 (ASCII 32&ndash;126), so keeping two maps costs very little.</li>
+		Memory is O(n), where n is at most 95 (ASCII 32 to 126), so keeping two maps costs very little.</li>
 </ul>
 
-<h3><code>ImageProcessor</code> &mdash; <code>Image[][]</code> (sub-images) and <code>Color[][]</code> (new pixels)</h3>
+<h3><code>ImageProcessor</code>: <code>Image[][]</code> (sub-images) and <code>Color[][]</code> (new pixels)</h3>
 <ul>
 	<li><b>Where:</b> <code>splitToSubImages</code> returns the sub-images ordered by [row][column].
 		<code>copyRegion</code> builds the pixel array of every new image (the padded image and each sub-image).</li>
@@ -63,14 +140,14 @@
 		references. Pixels are copied by reference, so no new <code>Color</code> objects are created.</li>
 </ul>
 
-<h3><code>SubImageBrightnessCache</code> &mdash; <code>double[][] cachedBrightness</code></h3>
+<h3><code>SubImageBrightnessCache</code>: <code>double[][] cachedBrightness</code></h3>
 <ul>
 	<li><b>Where:</b> holds the brightness of every sub-image for the last requested resolution, together with
 		that resolution (<code>cachedSubImagesInRow</code>).</li>
 	<li><b>Why:</b> when the algorithm runs again on the same image at the same resolution (for example, after
 		only the charset changed), the brightness of the sub-images is reused instead of recomputed. The cache
-		is created for one image (a <code>final</code> field), so &ldquo;the same image&rdquo; holds by
-		construction. Only the last resolution is kept, as the assignment allows.</li>
+		is created for one image (a <code>final</code> field), so it is always the same
+		image. Only the last resolution is kept.</li>
 	<li><b>Why primitive <code>double</code>s:</b> a <code>double[][]</code> stores the values directly,
 		without boxing them into <code>Double</code> objects, so it is compact and fast.</li>
 	<li><b>Complexity:</b> computing the grid reads every pixel once, O(W&times;H). A repeated request at the
@@ -78,42 +155,135 @@
 		callers cannot change the cached values. Memory is one grid, O(rows&times;columns).</li>
 </ul>
 
-<h3>How the efficiency requirements of section 1.5 are met</h3>
+<h3>How repeated calculations are avoided</h3>
 <ul>
-	<li><b>Sub-image brightness (1.5.1):</b> <code>SubImageBrightnessCache</code>, above.</li>
-	<li><b>Raw char brightness (1.5.2):</b> computed once, when a char is added to the matcher, and kept in
+	<li><b>Sub-image brightness:</b> <code>SubImageBrightnessCache</code>, above.</li>
+	<li><b>Raw char brightness:</b> computed once, when a char is added to the matcher, and kept in
 		<code>charToBrightness</code> for as long as the char is in the set. The matcher lives across runs, so
 		no run recomputes it.</li>
-	<li><b>Normalized char brightness (1.5.3):</b> never stored. Min and max are read from
+	<li><b>Normalized char brightness:</b> never stored. Min and max are read from
 		<code>brightnessToChars</code> in O(log n), and only the two candidate chars of each lookup are
 		normalized, in O(1). So a change to the charset never forces normalizing the whole set again.</li>
 </ul>
 
-<p class="todo">TODO: data structures used by the Shell.</p>
+<h3><code>Shell</code>: <code>HashMap&lt;String, Command&gt;</code> (the commands)</h3>
+<ul>
+	<li><b>Where:</b> built in <code>createCommands</code>. It maps the name that the user types to its command
+		object.</li>
+	<li><b>Why:</b> every line is handled by one lookup of its first word, with no if/else or switch on command
+		names. A name that is not in the map returns <code>null</code>, which means an incorrect
+		command. Adding a command is one more entry. A <code>HashMap</code> gives O(1) lookup on average and
+		keeps no order, which the shell does not need. A <code>TreeMap</code> would cost O(log k) for an order
+		that is never used.</li>
+	<li><b>Complexity:</b> O(1) per line, plus O(L) to split a line of length L. Memory is O(k) for the k = 7
+		commands, which are created once.</li>
+</ul>
+
+<h3><code>OutputCommand</code>: <code>HashMap&lt;String, AsciiOutput&gt;</code></h3>
+<ul>
+	<li><b>Where:</b> maps <code>console</code> and <code>html</code> to their output objects, which are created
+		once, in the constructor.</li>
+	<li><b>Why:</b> for the same reasons as the commands map: the argument is looked up in O(1), there is no
+		if/switch on output names, and a new output method would be one more entry. The output objects are
+		reused instead of being created again for every <code>output</code> command.</li>
+	<li><b>Complexity:</b> O(1) per lookup. Memory is O(1): two entries.</li>
+</ul>
+
+<h3>Arrays in the commands and the algorithm</h3>
+<ul>
+	<li><b><code>String[]</code></b>: <code>split</code> returns the words of a line, and
+		<code>Arrays.copyOfRange</code> passes all of them but the first to the command as its arguments. The
+		number of words is known once the line is split, so a fixed-size array fits. O(L) time per line.</li>
+	<li><b><code>char[]</code> in <code>CharsetCommand</code></b>: <code>charsBetween</code> returns the
+		chars that an argument describes. Their number is known in advance (max - min + 1, at most 95), so
+		an array fits. O(n) time and memory.</li>
+	<li><b><code>char[][]</code></b>: the result of <code>AsciiArtAlgorithm.run</code>, with
+		one char for every sub-image, ordered by [row][column] like the brightness grid. O(rows&times;columns)
+		time and memory.</li>
+	<li><b><code>StringBuilder</code> in <code>CharsCommand</code></b>: builds the line of chars in O(n),
+		instead of the O(n&sup2;) that repeated <code>String</code> concatenation would take.</li>
+</ul>
 
 <h2 dir="rtl">שאלה 3</h2>
-<p class="todo">TODO: how Java exceptions are used to handle invalid user input and print error messages.</p>
+<p>I added one exception class, <code>CommandException</code> in <code>ascii_art.commands</code>. Its message is
+	the exact text to print to the user.</p>
+<ul>
+	<li><b>Thrown where the error is found:</b> <code>CharsetCommand</code> throws it while parsing the argument
+		of <code>add</code> or <code>remove</code>, with the message of the subclass. <code>ResCommand</code>
+		throws it for an incorrect format and for exceeding the boundaries, <code>OutputCommand</code> for an
+		incorrect format, and <code>AsciiArtCommand</code> when the charset is too small. The shell itself throws
+		it when no command has the name the user typed.</li>
+	<li><b>Caught in one place:</b> <code>Command.execute</code> declares <code>throws CommandException</code>, so
+		every error travels the same way: from the command, through <code>execute</code>, to the loop in
+		<code>Shell.run</code>. There it is caught, its message is printed with <code>println</code>, and the
+		loop goes on to the next command. The shell does not need to know which error happened
+		or what its text is, so it has no if/switch on errors. A new command with new errors needs no change in
+		the shell.</li>
+	<li><b>Why a checked exception:</b> invalid user input is an expected error that comes from outside the
+		program and can be recovered from, so the compiler should force someone to handle it. Commands that cannot
+		fail (<code>exit</code>, <code>chars</code>) do not declare it, since an overriding method may throw
+		less.</li>
+	<li><b>Why a new class:</b> a dedicated type lets the shell catch exactly the errors in user input. Bugs in
+		the program are not caught there by mistake and hidden behind a message.</li>
+	<li><b>No change on error:</b> each command checks its input before it changes anything. For example,
+		<code>add</code> parses the whole argument before adding any char, and <code>res</code> checks the bounds
+		before it sets the resolution. So when the exception is thrown, the state is the same as before the
+		command.</li>
+	<li><b>Other exceptions:</b> <code>ShellSession.setResolution</code> throws the unchecked
+		<code>IllegalArgumentException</code> if it is given a resolution out of bounds. That would be a bug in
+		the program, because <code>ResCommand</code> checks the bounds first, so it is not a user error and never
+		reaches the user. The <code>IOException</code> that <code>Image</code>'s constructor throws for a bad
+		image is caught in <code>run</code>, which then returns, so the program ends.</li>
+</ul>
 
 <h2 dir="rtl">שאלה 4</h2>
-<p class="todo">TODO: how the Shell design meets the requirements, and which files would change if a new command
-	were added.</p>
+<ul>
+	<li><b>The open-closed principle:</b> every command is a class of its own that implements
+		<code>Command</code>. <code>createCommands</code> puts them in a <code>Map</code> under the names the
+		user types, and the loop only splits the line, looks up its first word and calls <code>execute</code>
+		with the other words. There is no if/else or switch on command names, and the loop does not change when
+		a command is added.</li>
+	<li><b>Commands with parameters:</b> every command receives the words after its name as a
+		<code>String[]</code> and reads only the ones it needs, so extra input after a valid command is ignored.
+		<code>add a-z1</code> is still an error, because <code>a-z1</code> is a
+		single word that has none of the valid forms.</li>
+	<li><b>Errors:</b> every command reports invalid input by throwing <code>CommandException</code>, and
+		<code>run</code> prints its message (question 3).</li>
+	<li><b>The API:</b> <code>Shell</code> has a constructor, <code>main</code> and one other public
+		method, <code>run</code>. Everything else in it is private.</li>
+	<li><b>Each command gets only what it uses:</b> the shared objects are passed to the commands' constructors,
+		so no command depends on the shell or on objects it does not use.</li>
+</ul>
+<p><b>Adding a new command</b> would change only:</p>
+<ol>
+	<li>A new class in <code>ascii_art.commands</code> that implements <code>Command</code>. If the new command
+		changes the charset by the same forms of argument as <code>add</code> and <code>remove</code>, it can
+		extend <code>CharsetCommand</code> and implement only <code>applyToChar</code>.</li>
+	<li><code>Shell.java</code>: a constant for the command's name and one line in
+		<code>createCommands</code> that registers it.</li>
+</ol>
+<p>No other file changes: not the loop of the shell, and not the existing commands. If the new command needs a
+	setting that no one has yet, that setting would be added where the shared settings are kept
+	(<code>ShellSession</code>).</p>
 
 <h2 dir="rtl">שאלה 5</h2>
 <p>One public method was added to the API of <code>SubImgCharMatcher</code>:
 	<code>public char[] getCharset()</code>. It returns the chars currently in the set, sorted by ASCII value.</p>
 <ul>
-	<li>The Shell needs it for the <code>chars</code> command, which prints all the chars in the set in
-		ASCII order.</li>
-	<li>The Shell also needs it before running <code>asciiArt</code>, to print
+	<li><code>CharsCommand</code> needs it for the <code>chars</code> command, which prints all the chars in
+		the set in ASCII order.</li>
+	<li><code>AsciiArtCommand</code> needs it before running the algorithm, to print
 		<code>Did not execute. Charset is too small.</code> when the set has fewer than two chars.</li>
-	<li>The matcher already holds the charset. Keeping another copy in the Shell would duplicate state that
+	<li>The matcher already holds the charset. Keeping another copy in the commands would duplicate state that
 		could become inconsistent with the matcher.</li>
 	<li>It returns a new array and not the internal collection, so callers cannot change the matcher's state.
 		Every change still goes through <code>addChar</code> and <code>removeChar</code>.</li>
 </ul>
 
 <h2 dir="rtl">שאלה 6</h2>
-<p class="todo">TODO: changes made to the supplied classes, if any, and why they were needed.</p>
+<p>No changes were made to the supplied classes. <code>Image</code>, <code>CharConverter</code> and the
+	<code>ascii_output</code> package are exactly as they were supplied. All the new functionality was added in
+	new classes.</p>
 
 </body>
 </html>
