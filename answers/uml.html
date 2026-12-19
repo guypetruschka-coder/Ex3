@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UML</title>
+<!-- Generated: the UML class diagram of Ex3. Print to PDF as A4 landscape. -->
+<style>
+	@page { size: A4 landscape; margin: 0; }
+	html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact;
+		print-color-adjust: exact; }
+	svg { width: 285mm; height: 198mm; display: block; padding: 6mm; }
+	.box { fill: #eef4fb; stroke: #1d3557; stroke-width: 1.2; }
+	.sep { stroke: #1d3557; stroke-width: 1; }
+	.pkg { fill: none; stroke: #6c757d; stroke-width: 1.2; }
+	.pkgname { font: bold 12px "Helvetica Neue", Arial, sans-serif; fill: #343a40; }
+	.name { font: bold 13px "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #111; }
+	.stereo { font: 11px "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #111; }
+	.member { font: 11px Menlo, Consolas, monospace; fill: #111; white-space: pre; }
+	.abstract { font-style: italic; }
+	.static { text-decoration: underline; }
+	.label { font: italic 10px "Helvetica Neue", Arial, sans-serif; fill: #444; }
+	.end { text-anchor: end; }
+	.title { font: bold 14px "Helvetica Neue", Arial, sans-serif; fill: #111; }
+	.legend { font: 11px "Helvetica Neue", Arial, sans-serif; fill: #111; }
+	polyline { fill: none; stroke: #111; stroke-width: 1.1; }
+	.dep, .impl { stroke-dasharray: 6 4; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1612 1063" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="1612" height="1063" fill="#fff"/>
+<defs>
+	<marker id="triangle" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16"
+			markerUnits="userSpaceOnUse" orient="auto">
+		<path d="M1 1 L15 8 L1 15 Z" fill="#fff" stroke="#111" stroke-width="1.1"/>
+	</marker>
+	<marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12"
+			markerUnits="userSpaceOnUse" orient="auto">
+		<path d="M1 1 L11 6 L1 11" fill="none" stroke="#111" stroke-width="1.1"/>
+	</marker>
+	<marker id="diamond" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="20" markerHeight="12"
+			markerUnits="userSpaceOnUse" orient="auto">
+		<path d="M1 6 L10 1 L19 6 L10 11 Z" fill="#fff" stroke="#111" stroke-width="1.1"/>
+	</marker>
+</defs>
+<path d="M10 60 v-20 h86.60000000000001 v20" class="pkg"/><rect x="10" y="60" width="1130" height="937" class="pkg"/><text x="20" y="54" class="pkgname">ascii_art</text>
+<path d="M30 210 v-20 h153.20000000000002 v20" class="pkg"/><rect x="30" y="210" width="690" height="767" class="pkg"/><text x="40" y="204" class="pkgname">ascii_art.commands</text>
+<path d="M1180 60 v-20 h57.0 v20" class="pkg"/><rect x="1180" y="60" width="400" height="513" class="pkg"/><text x="1190" y="54" class="pkgname">image</text>
+<path d="M1180 603 v-20 h160.6 v20" class="pkg"/><rect x="1180" y="603" width="400" height="275" class="pkg"/><text x="1190" y="597" class="pkgname">image_char_matching</text>
+<polyline points="310.0,264.5 310.0,748.5" class="impl"/>
+<polyline points="310.0,293.5 270.0,293.5" class="impl" marker-end="url(#triangle)"/>
+<polyline points="340.0,264.5 310.0,264.5" class="impl"/>
+<polyline points="340.0,351.5 310.0,351.5" class="impl"/>
+<polyline points="340.0,438.5 310.0,438.5" class="impl"/>
+<polyline points="340.0,539.5 310.0,539.5" class="impl"/>
+<polyline points="340.0,640.5 310.0,640.5" class="impl"/>
+<polyline points="340.0,748.5 310.0,748.5" class="impl"/>
+<polyline points="203.5,834.0 537.5,834.0" class="solid"/>
+<polyline points="503.5,834.0 503.5,804.0" class="solid" marker-end="url(#triangle)"/>
+<polyline points="203.5,864.0 203.5,834.0" class="solid"/>
+<polyline points="537.5,864.0 537.5,834.0" class="solid"/>
+<polyline points="588.0,264.5 780.0,264.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="740.0,264.5 740.0,499.0" class="solid"/>
+<polyline points="581.0,351.5 740.0,351.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="601.0,438.5 740.0,438.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="674.0,499.0 740.0,499.0" class="solid" marker-start="url(#diamond)"/>
+<polyline points="740.0,580.0 740.0,748.5" class="solid"/>
+<polyline points="674.0,580.0 740.0,580.0" class="solid" marker-start="url(#diamond)"/>
+<polyline points="654.0,640.5 740.0,640.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="667.0,748.5 740.0,748.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="740.0,684.0 1205.0,684.0" class="solid"/>
+<polyline points="674.0,515.0 1205.0,515.0" class="solid" marker-start="url(#diamond)"/>
+<polyline points="674.0,547.0 780.0,547.0" class="dep" marker-end="url(#arrow)"/>
+<text x="686" y="543" class="label">«create»</text>
+<polyline points="1094.0,539.0 1160.0,539.0 1160.0,533.0 1205.0,533.0" class="solid" marker-start="url(#diamond)"/>
+<polyline points="1094.0,622.0 1160.0,622.0 1160.0,662.0 1205.0,662.0" class="solid" marker-start="url(#diamond)"/>
+<polyline points="1308.5,479.0 1308.5,371.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="1305.5,274.0 1305.5,229.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="1532.0,513.5 1562.0,513.5 1562.0,159.5 1492.0,159.5" class="solid" marker-start="url(#diamond)"/>
+<polyline points="1322.0,753.0 1322.0,798.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="248.0,130.0 780.0,130.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="120.0,173.0 120.0,260.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="210.0,173.0 210.0,210.0" class="dep" marker-end="url(#arrow)"/>
+<text x="218" y="200" class="label">«create»</text>
+<polyline points="200.0,90.0 200.0,24.0 1420.0,24.0 1420.0,60.0" class="dep" marker-end="url(#arrow)"/>
+<polyline points="230.0,90.0 230.0,12.0 1596.0,12.0 1596.0,704.0 1559.0,704.0" class="dep" marker-end="url(#arrow)"/>
+<rect x="40" y="90" width="208" height="83" class="box"/>
+<text x="144.0" y="106" class="name">Shell</text>
+<line x1="40" y1="114" x2="248" y2="114" class="sep"/>
+<line x1="40" y1="122" x2="248" y2="122" class="sep"/>
+<text x="48.0" y="137" class="member">+Shell()</text>
+<text x="48.0" y="151" class="member">+run(imageName: String): void</text>
+<text x="48.0" y="165" class="member static">+main(args: String[]): void</text>
+<rect x="780" y="120" width="334" height="181" class="box"/>
+<text x="947.0" y="136" class="name">ShellSession</text>
+<line x1="780" y1="144" x2="1114" y2="144" class="sep"/>
+<line x1="780" y1="152" x2="1114" y2="152" class="sep"/>
+<text x="788.0" y="167" class="member">+ShellSession(imageWidth: int, imageHeight: int,</text>
+<text x="814.5" y="181" class="member">initialResolution: int,</text>
+<text x="814.5" y="195" class="member">initialOutput: AsciiOutput)</text>
+<text x="788.0" y="209" class="member">+getResolution(): int</text>
+<text x="788.0" y="223" class="member">+isResolutionInBounds(resolution: int): boolean</text>
+<text x="788.0" y="237" class="member">+setResolution(resolution: int): void</text>
+<text x="788.0" y="251" class="member">+getOutput(): AsciiOutput</text>
+<text x="788.0" y="265" class="member">+setOutput(output: AsciiOutput): void</text>
+<text x="788.0" y="279" class="member">+isRunning(): boolean</text>
+<text x="788.0" y="293" class="member">+stop(): void</text>
+<rect x="55" y="260" width="215" height="67" class="box"/>
+<text x="162.5" y="273" class="stereo">«interface»</text>
+<text x="162.5" y="288" class="name">Command</text>
+<line x1="55" y1="296" x2="270" y2="296" class="sep"/>
+<line x1="55" y1="304" x2="270" y2="304" class="sep"/>
+<text x="63.0" y="319" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="230" width="248" height="69" class="box"/>
+<text x="464.0" y="246" class="name">ExitCommand</text>
+<line x1="340" y1="254" x2="588" y2="254" class="sep"/>
+<line x1="340" y1="262" x2="588" y2="262" class="sep"/>
+<text x="348.0" y="277" class="member">+ExitCommand(session: ShellSession)</text>
+<text x="348.0" y="291" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="317" width="241" height="69" class="box"/>
+<text x="460.5" y="333" class="name">ResCommand</text>
+<line x1="340" y1="341" x2="581" y2="341" class="sep"/>
+<line x1="340" y1="349" x2="581" y2="349" class="sep"/>
+<text x="348.0" y="364" class="member">+ResCommand(session: ShellSession)</text>
+<text x="348.0" y="378" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="404" width="261" height="69" class="box"/>
+<text x="470.5" y="420" class="name">OutputCommand</text>
+<line x1="340" y1="428" x2="601" y2="428" class="sep"/>
+<line x1="340" y1="436" x2="601" y2="436" class="sep"/>
+<text x="348.0" y="451" class="member">+OutputCommand(session: ShellSession)</text>
+<text x="348.0" y="465" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="491" width="334" height="97" class="box"/>
+<text x="507.0" y="507" class="name">AsciiArtCommand</text>
+<line x1="340" y1="515" x2="674" y2="515" class="sep"/>
+<line x1="340" y1="523" x2="674" y2="523" class="sep"/>
+<text x="348.0" y="538" class="member">+AsciiArtCommand(charMatcher: SubImgCharMatcher,</text>
+<text x="374.5" y="552" class="member">brightnessCache: SubImageBrightnessCache,</text>
+<text x="374.5" y="566" class="member">session: ShellSession)</text>
+<text x="348.0" y="580" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="606" width="314" height="69" class="box"/>
+<text x="497.0" y="622" class="name">CharsCommand</text>
+<line x1="340" y1="630" x2="654" y2="630" class="sep"/>
+<line x1="340" y1="638" x2="654" y2="638" class="sep"/>
+<text x="348.0" y="653" class="member">+CharsCommand(charMatcher: SubImgCharMatcher)</text>
+<text x="348.0" y="667" class="member">+execute(args: String[]): void</text>
+<rect x="340" y="693" width="327" height="111" class="box"/>
+<text x="503.5" y="709" class="name abstract">CharsetCommand</text>
+<line x1="340" y1="717" x2="667" y2="717" class="sep"/>
+<line x1="340" y1="725" x2="667" y2="725" class="sep"/>
+<text x="348.0" y="740" class="member">#CharsetCommand(charMatcher: SubImgCharMatcher,</text>
+<text x="374.5" y="754" class="member">formatErrorMessage: String)</text>
+<text x="348.0" y="768" class="member">+execute(args: String[]): void</text>
+<text x="348.0" y="782" class="member abstract">#applyToChar(charMatcher: SubImgCharMatcher,</text>
+<text x="374.5" y="796" class="member abstract">c: char): void</text>
+<rect x="50" y="864" width="307" height="83" class="box"/>
+<text x="203.5" y="880" class="name">AddCommand</text>
+<line x1="50" y1="888" x2="357" y2="888" class="sep"/>
+<line x1="50" y1="896" x2="357" y2="896" class="sep"/>
+<text x="58.0" y="911" class="member">+AddCommand(charMatcher: SubImgCharMatcher)</text>
+<text x="58.0" y="925" class="member">#applyToChar(charMatcher: SubImgCharMatcher,</text>
+<text x="84.5" y="939" class="member">c: char): void</text>
+<rect x="377" y="864" width="321" height="83" class="box"/>
+<text x="537.5" y="880" class="name">RemoveCommand</text>
+<line x1="377" y1="888" x2="698" y2="888" class="sep"/>
+<line x1="377" y1="896" x2="698" y2="896" class="sep"/>
+<text x="385.0" y="911" class="member">+RemoveCommand(charMatcher: SubImgCharMatcher)</text>
+<text x="385.0" y="925" class="member">#applyToChar(charMatcher: SubImgCharMatcher,</text>
+<text x="411.5" y="939" class="member">c: char): void</text>
+<rect x="780" y="525" width="314" height="111" class="box"/>
+<text x="937.0" y="541" class="name">AsciiArtAlgorithm</text>
+<line x1="780" y1="549" x2="1094" y2="549" class="sep"/>
+<line x1="780" y1="557" x2="1094" y2="557" class="sep"/>
+<text x="788.0" y="572" class="member">+AsciiArtAlgorithm(</text>
+<text x="814.5" y="586" class="member">brightnessCache: SubImageBrightnessCache,</text>
+<text x="814.5" y="600" class="member">subImagesInRow: int,</text>
+<text x="814.5" y="614" class="member">charMatcher: SubImgCharMatcher)</text>
+<text x="788.0" y="628" class="member">+run(): char[][]</text>
+<rect x="1205" y="90" width="287" height="139" class="box"/>
+<text x="1348.5" y="106" class="name">Image</text>
+<line x1="1205" y1="114" x2="1492" y2="114" class="sep"/>
+<line x1="1205" y1="122" x2="1492" y2="122" class="sep"/>
+<text x="1213.0" y="137" class="member">+Image(filename: String)</text>
+<text x="1213.0" y="151" class="member">+Image(pixelArray: Color[][], width: int,</text>
+<text x="1239.5" y="165" class="member">height: int)</text>
+<text x="1213.0" y="179" class="member">+getWidth(): int</text>
+<text x="1213.0" y="193" class="member">+getHeight(): int</text>
+<text x="1213.0" y="207" class="member">+getPixel(row: int, column: int): Color</text>
+<text x="1213.0" y="221" class="member">+saveImage(fileName: String): void</text>
+<rect x="1205" y="274" width="281" height="97" class="box"/>
+<text x="1345.5" y="290" class="name">ImageProcessor</text>
+<line x1="1205" y1="298" x2="1486" y2="298" class="sep"/>
+<line x1="1205" y1="306" x2="1486" y2="306" class="sep"/>
+<text x="1213.0" y="321" class="member static">+pad(image: Image): Image</text>
+<text x="1213.0" y="335" class="member static">+splitToSubImages(image: Image,</text>
+<text x="1239.5" y="349" class="member static">subImagesInRow: int): Image[][]</text>
+<text x="1213.0" y="363" class="member static">+computeBrightness(image: Image): double</text>
+<rect x="1205" y="479" width="327" height="69" class="box"/>
+<text x="1368.5" y="495" class="name">SubImageBrightnessCache</text>
+<line x1="1205" y1="503" x2="1532" y2="503" class="sep"/>
+<line x1="1205" y1="511" x2="1532" y2="511" class="sep"/>
+<text x="1213.0" y="526" class="member">+SubImageBrightnessCache(image: Image)</text>
+<text x="1213.0" y="540" class="member">+getBrightness(subImagesInRow: int): double[][]</text>
+<rect x="1205" y="642" width="354" height="111" class="box"/>
+<text x="1382.0" y="658" class="name">SubImgCharMatcher</text>
+<line x1="1205" y1="666" x2="1559" y2="666" class="sep"/>
+<line x1="1205" y1="674" x2="1559" y2="674" class="sep"/>
+<text x="1213.0" y="689" class="member">+SubImgCharMatcher(charset: char[])</text>
+<text x="1213.0" y="703" class="member">+getCharByImageBrightness(brightness: double): char</text>
+<text x="1213.0" y="717" class="member">+addChar(c: char): void</text>
+<text x="1213.0" y="731" class="member">+removeChar(c: char): void</text>
+<text x="1213.0" y="745" class="member">+getCharset(): char[]</text>
+<rect x="1205" y="798" width="287" height="55" class="box"/>
+<text x="1348.5" y="814" class="name">CharConverter</text>
+<line x1="1205" y1="822" x2="1492" y2="822" class="sep"/>
+<line x1="1205" y1="830" x2="1492" y2="830" class="sep"/>
+<text x="1213.0" y="845" class="member static">+convertToBoolArray(c: char): boolean[][]</text>
+<text x="1180" y="906" class="title">Ex3: UML class diagram</text>
+<polyline points="1182.0,924.0 1242.0,924.0" class="solid" marker-end="url(#triangle)"/>
+<text x="1254" y="928" class="legend">Inheritance (extends)</text>
+<polyline points="1182.0,942.0 1242.0,942.0" class="impl" marker-end="url(#triangle)"/>
+<text x="1254" y="946" class="legend">Implementation (implements)</text>
+<polyline points="1182.0,960.0 1242.0,960.0" class="dep" marker-end="url(#arrow)"/>
+<text x="1254" y="964" class="legend">Dependency (uses or creates, not in a field)</text>
+<polyline points="1182.0,978.0 1242.0,978.0" class="solid" marker-start="url(#diamond)"/>
+<text x="1254" y="982" class="legend">Composition (has a field; the diamond is at the owner)</text>
+<text x="1180" y="1006" class="legend">+ public, # protected, italic: abstract, underlined: static.</text>
+<text x="1180" y="1021" class="legend">An arrow to a package frame: uses classes of that package.</text>
+<text x="1180" y="1036" class="legend">Fields and private members are not shown, nor are exception</text>
+<text x="1180" y="1051" class="legend">classes, KeyboardInput and ascii_output (as the instructions allow).</text>
+</svg>
+</body>
+</html>
