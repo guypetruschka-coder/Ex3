@@ -1,14 +1,15 @@
 package ascii_art;
 
+import ascii_art.commands.AddCommand;
 import ascii_art.commands.CharsCommand;
 import ascii_art.commands.Command;
 import ascii_art.commands.CommandException;
 import ascii_art.commands.ExitCommand;
+import ascii_art.commands.RemoveCommand;
 import ascii_output.ConsoleAsciiOutput;
 import image.Image;
 import image.ImageProcessor;
 import image.SubImageBrightnessCache;
-import image_char_matching.CharConverter;
 import image_char_matching.SubImgCharMatcher;
 
 import java.io.IOException;
@@ -111,8 +112,8 @@ public class Shell {
 		Map<String, Command> commands = new HashMap<>();
 		commands.put(EXIT_COMMAND_NAME, new ExitCommand(session));
 		commands.put(CHARS_COMMAND_NAME, new CharsCommand(charMatcher));
-//		commands.put(ADD_COMMAND_NAME, AddCommand);
-//		commands.put(REMOVE_COMMAND_NAME, RemoveCommand);
+		commands.put(ADD_COMMAND_NAME, new AddCommand(charMatcher));
+		commands.put(REMOVE_COMMAND_NAME, new RemoveCommand(charMatcher));
 //		commands.put(RES_COMMAND_NAME, ResCommand);
 //		commands.put(OUTPUT_COMMAND_NAME, OutputCommand);
 //		commands.put(ASCII_ART_COMMAND_NAME, AsciiArtCommand);
