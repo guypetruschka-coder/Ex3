@@ -1,5 +1,6 @@
 package ascii_art;
 
+import ascii_art.commands.CharsCommand;
 import ascii_art.commands.Command;
 import ascii_art.commands.CommandException;
 import ascii_art.commands.ExitCommand;
@@ -109,7 +110,7 @@ public class Shell {
 													   ShellSession session) {
 		Map<String, Command> commands = new HashMap<>();
 		commands.put(EXIT_COMMAND_NAME, new ExitCommand(session));
-//		commands.put(CHARS_COMMAND_NAME, CharsCommand);
+		commands.put(CHARS_COMMAND_NAME, new CharsCommand(charMatcher));
 //		commands.put(ADD_COMMAND_NAME, AddCommand);
 //		commands.put(REMOVE_COMMAND_NAME, RemoveCommand);
 //		commands.put(RES_COMMAND_NAME, ResCommand);
