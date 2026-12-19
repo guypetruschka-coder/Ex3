@@ -10,7 +10,7 @@ public class CommandException extends Exception {
 
 	/**
 	 * Constructs an exception with the message to show the user.
-	 * @param message the exact error message to print.
+	 * @param message The exact error message to print.
 	 */
 	public CommandException(String message) {
 		super(message);

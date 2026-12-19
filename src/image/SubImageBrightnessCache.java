@@ -7,9 +7,15 @@ package image;
  */
 public class SubImageBrightnessCache {
 
-	private final Image image;              // the padded image
-	private int cachedSubImagesInRow;       // resolution of the cached grid
-	private double[][] cachedBrightness;    // null until the first request
+	// The padded image whose sub-images are measured.
+	private final Image image;
+
+	// The resolution of the cached grid: the number of sub-images in each row.
+	private int cachedSubImagesInRow;
+
+	// The brightness of the sub-images at that resolution, ordered by [row][column]. null until
+	// the first request.
+	private double[][] cachedBrightness;
 
 	/**
 	 * Constructs a cache for the sub-images of the given image.

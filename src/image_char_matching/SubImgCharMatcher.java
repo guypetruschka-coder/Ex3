@@ -34,7 +34,6 @@ public class SubImgCharMatcher {
 	/**
 	 * Returns the char from the set whose brightness is the closest to the given brightness.
 	 * If several chars are equally close, the one with the lowest ASCII value is returned.
-	 * Notice that
 	 * Assumes the set contains at least two chars with different brightness.
 	 * @param brightness A normalized sub-image brightness value, between 0 and 1.
 	 * @return The char from the set with the closest brightness.
@@ -92,20 +91,18 @@ public class SubImgCharMatcher {
 	 * @return The chars in the set, sorted by ASCII value.
 	 */
 	public char[] getCharset() {
-		char[] charSetCopy = new char[charToBrightness.size()];
+		char[] charsetCopy = new char[charToBrightness.size()];
 		int index = 0;
 		for (char c : charToBrightness.keySet()) {
-			charSetCopy[index] = c;
+			charsetCopy[index] = c;
 			index++;
 		}
-		return charSetCopy;
+		return charsetCopy;
 	}
 
-	/*
-	 * Inserts a char into the set, unless it is already there.
-	 * Used by the constructor instead of addChar, so the constructor never calls an
-	 * overridable method.
-	 */
+	// Inserts a char into the set, unless it is already there.
+	// Used by the constructor instead of addChar, so the constructor never calls an overridable
+	// method.
 	private void insertChar(char c) {
 		if (charToBrightness.containsKey(c)) {
 			return;
@@ -115,10 +112,8 @@ public class SubImgCharMatcher {
 		brightnessToChars.computeIfAbsent(brightness, key -> new TreeSet<>()).add(c);
 	}
 
-	/*
-	 * Returns the raw brightness of a char: the fraction of white (true) pixels in its
-	 * rendered boolean array, a value between 0 and 1.
-	 */
+	// Returns the raw brightness of a char: the fraction of white (true) pixels in its rendered
+	// boolean array, a value between 0 and 1.
 	private static double computeCharBrightness(char c) {
 		boolean[][] charPixels = CharConverter.convertToBoolArray(c);
 		int totalCells = charPixels.length * charPixels[0].length;
@@ -133,29 +128,23 @@ public class SubImgCharMatcher {
 		return (double) trueCellsCount / totalCells;
 	}
 
-	/*
-	 * Linearly stretches a raw brightness according to the min and max raw brightness in the set.
-	 * Assumes the set has at least two chars with different brightness, so the denominator is not 0.
-	 */
+	// Linearly stretches a raw brightness according to the min and max raw brightness in the set.
+	// Assumes the set has at least two chars with different brightness, so the denominator is not 0.
 	private double normalizeBrightness(double rawBrightness) {
 		double minBrightness = brightnessToChars.firstKey();
 		double maxBrightness = brightnessToChars.lastKey();
 		return (rawBrightness - minBrightness) / (maxBrightness - minBrightness);
 	}
 
-	/*
-	 * Converts a brightness in the normalized scale back to the raw scale of the set.
-	 * The inverse of normalizeBrightness.
-	 */
+	// Converts a brightness in the normalized scale back to the raw scale of the set.
+	// The inverse of normalizeBrightness.
 	private double denormalizeBrightness(double normalizedBrightness) {
 		double minBrightness = brightnessToChars.firstKey();
 		double maxBrightness = brightnessToChars.lastKey();
 		return normalizedBrightness * (maxBrightness - minBrightness) + minBrightness;
 	}
 
-	/*
-	 * Returns the lowest-ASCII char among the chars with the given raw brightness.
-	 */
+	// Returns the lowest-ASCII char among the chars with the given raw brightness.
 	private char lowestCharAt(double rawBrightness) {
 		return brightnessToChars.get(rawBrightness).first();
 	}

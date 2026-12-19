@@ -1,6 +1,7 @@
 package image;
 
 import java.awt.Color;
+import java.awt.Rectangle;
 
 /**
  * Image processing operations: padding an image, splitting it into square sub-images,
@@ -40,7 +41,8 @@ public class ImageProcessor {
 
 		// Starting before the image's first row and column leaves white margins on the top and
 		// left, and ending after its last row and column leaves them on the bottom and right.
-		return copyRegion(image, -topPad, -leftPad, heightWithPadding, widthWithPadding);
+		Rectangle paddedRegion = new Rectangle(-leftPad, -topPad, widthWithPadding, heightWithPadding);
+		return copyRegion(image, paddedRegion);
 	}
 
 	/**
@@ -57,8 +59,9 @@ public class ImageProcessor {
 		Image[][] subImages = new Image[subImagesInColumn][subImagesInRow];
 		for (int row = 0; row < subImagesInColumn; row++) {
 			for (int col = 0; col < subImagesInRow; col++) {
-				subImages[row][col] = copyRegion(image, subImageSize * row, subImageSize * col,
+				Rectangle subImageRegion = new Rectangle(subImageSize * col, subImageSize * row,
 						subImageSize, subImageSize);
+				subImages[row][col] = copyRegion(image, subImageRegion);
 			}
 		}
 		return subImages;
@@ -79,22 +82,20 @@ public class ImageProcessor {
 		return brightnessSum / ((double) image.getHeight() * image.getWidth() * MAX_RGB_VALUE);
 	}
 
-	/*
-	 * Copies a rectangle of the source into a new image. Pixels outside the source are white.
-	 * Shared by pad and splitToSubImages, so there is only one copy loop.
-	 */
-	private static Image copyRegion(Image source, int startRow, int startCol, int height,
-									int width) {
-		Color[][] pixels = new Color[height][width];
-		for (int row = 0; row < height; row++) {
-			for (int col = 0; col < width; col++) {
-				int sourceRow = startRow + row;
-				int sourceCol = startCol + col;
+	// Copies a region of the source into a new image. Pixels of the region that are outside the
+	// source are white. The region's x and y are the column and the row of its top-left pixel.
+	// Shared by pad and splitToSubImages, so there is only one copy loop.
+	private static Image copyRegion(Image source, Rectangle region) {
+		Color[][] pixels = new Color[region.height][region.width];
+		for (int row = 0; row < region.height; row++) {
+			for (int col = 0; col < region.width; col++) {
+				int sourceRow = region.y + row;
+				int sourceCol = region.x + col;
 				pixels[row][col] = isInsideImage(source, sourceRow, sourceCol) ?
 						source.getPixel(sourceRow, sourceCol) : Color.WHITE;
 			}
 		}
-		return new Image(pixels, width, height);
+		return new Image(pixels, region.width, region.height);
 	}
 
 	// Returns whether the given row and column are inside the image.

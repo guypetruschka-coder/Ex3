@@ -9,10 +9,10 @@ public interface Command {
 
 	/**
 	 * Runs the command.
-	 * @param args the words the user typed after the command's name; may be empty. Words the
+	 * @param args The words the user typed after the command's name; may be empty. Words the
 	 *             command does not need are ignored.
-	 * @throws CommandException if the arguments are invalid or the command cannot run. Its message
-	 *                          is the error message to show the user.
+	 * @throws CommandException if the arguments are invalid or the command cannot run. Its
+	 *                          message is the error message to show the user.
 	 */
 	void execute(String[] args) throws CommandException;
 }
