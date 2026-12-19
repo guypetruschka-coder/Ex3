@@ -1,6 +1,7 @@
 package ascii_art;
 
 import ascii_art.commands.AddCommand;
+import ascii_art.commands.AsciiArtCommand;
 import ascii_art.commands.CharsCommand;
 import ascii_art.commands.Command;
 import ascii_art.commands.CommandException;
@@ -41,7 +42,8 @@ public class Shell {
 	private static final int COMMAND_NAME_INDEX = 0;
 	private static final int FIRST_ARG_INDEX = COMMAND_NAME_INDEX + 1;
 
-	// The settings that the program starts with (§2.3, §2.6.5). The output starts as the console.
+	// The settings that the program starts with (§2.3, §2.6.5, §2.7). The output starts as the
+	// console.
 	private static final String DEFAULT_CHARSET = "0123456789";
 	private static final int DEFAULT_RESOLUTION = 2;
 
@@ -105,9 +107,8 @@ public class Shell {
 	}
 
 	// Creates the commands that the user can run, mapped by the names the user types to run them.
-	// This is the only place that knows all the commands: adding a command means adding one entry
-	// here. The commands of the next steps (chars, add, remove, res, output, asciiArt) also use
-	// the char matcher and the brightness cache.
+	// Each command gets only the shared objects that it uses. This is the only place that knows
+	// all the commands: adding a command means writing its class and adding one entry here.
 	private static Map<String, Command> createCommands(SubImgCharMatcher charMatcher,
 													   SubImageBrightnessCache brightnessCache,
 													   ShellSession session) {
@@ -118,7 +119,8 @@ public class Shell {
 		commands.put(REMOVE_COMMAND_NAME, new RemoveCommand(charMatcher));
 		commands.put(RES_COMMAND_NAME, new ResCommand(session));
 		commands.put(OUTPUT_COMMAND_NAME, new OutputCommand(session));
-//		commands.put(ASCII_ART_COMMAND_NAME, AsciiArtCommand);
+		commands.put(ASCII_ART_COMMAND_NAME, new AsciiArtCommand(charMatcher, brightnessCache,
+				session));
 		return commands;
 	}
 
