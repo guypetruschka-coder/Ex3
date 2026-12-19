@@ -5,6 +5,7 @@ import ascii_art.commands.CharsCommand;
 import ascii_art.commands.Command;
 import ascii_art.commands.CommandException;
 import ascii_art.commands.ExitCommand;
+import ascii_art.commands.OutputCommand;
 import ascii_art.commands.RemoveCommand;
 import ascii_art.commands.ResCommand;
 import ascii_output.ConsoleAsciiOutput;
@@ -116,7 +117,7 @@ public class Shell {
 		commands.put(ADD_COMMAND_NAME, new AddCommand(charMatcher));
 		commands.put(REMOVE_COMMAND_NAME, new RemoveCommand(charMatcher));
 		commands.put(RES_COMMAND_NAME, new ResCommand(session));
-//		commands.put(OUTPUT_COMMAND_NAME, OutputCommand);
+		commands.put(OUTPUT_COMMAND_NAME, new OutputCommand(session));
 //		commands.put(ASCII_ART_COMMAND_NAME, AsciiArtCommand);
 		return commands;
 	}
